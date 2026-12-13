@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee7">
+  <title>Для тебя</title>
+  <style>
+    :root {
+      --paper: #f5eee7;
+      --card: #fffaf5;
+      --ink: #594638;
+      --muted: #9a8170;
+      --rose: #c28f7b;
+      --rose-dark: #9c6c5a;
+      --line: #eadbd0;
+      --shadow: 0 22px 65px rgba(91, 65, 48, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center;
+      padding: 24px; color: var(--ink);
+      background: radial-gradient(circle at 50% 15%, #fffaf5 0, var(--paper) 58%, #eee1d6 100%);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .card {
+      width: min(100%, 440px); padding: 38px 27px 30px;
+      text-align: center; border: 1px solid rgba(194,143,123,.22);
+      border-radius: 30px; background: rgba(255,250,245,.86);
+      box-shadow: var(--shadow); backdrop-filter: blur(8px);
+    }
+    .eyebrow {
+      margin: 0 0 15px; color: var(--muted); font: 11px/1.4 Arial, sans-serif;
+      letter-spacing: .22em; text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(35px, 10vw, 46px); font-weight: 400; font-style: italic; }
+    .intro { margin: 13px auto 28px; max-width: 290px; color: var(--muted); font-size: 16px; line-height: 1.6; font-style: italic; }
+    .mic-button {
+      width: 108px; height: 108px; display: grid; place-items: center; margin: 0 auto;
+      border: 0; border-radius: 50%; color: #fffaf5; cursor: pointer;
+      background: linear-gradient(145deg, #d5aa96, var(--rose-dark));
+      box-shadow: 0 10px 28px rgba(156,108,90,.25);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .mic-button:active { transform: scale(.96); }
+    .mic-button.listening { animation: pulse 1.4s infinite; }
+    .mic-button svg { width: 35px; height: 35px; }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(194,143,123,.34), 0 10px 28px rgba(156,108,90,.25); }
+      50% { box-shadow: 0 0 0 17px rgba(194,143,123,0), 0 10px 28px rgba(156,108,90,.25); }
+    }
+    .status { min-height: 25px; margin: 19px 0 4px; color: var(--muted); font-size: 14px; font-style: italic; }
+    .heard { min-height: 23px; color: var(--ink); font-size: 14px; }
+    .reply {
+      min-height: 98px; display: grid; align-content: center; gap: 8px;
+      margin-top: 25px; padding: 20px 17px; border: 1px solid var(--line);
+      border-radius: 19px; background: #f8eee6;
+    }
+    .reply-text { font-size: 20px; line-height: 1.45; font-style: italic; }
+    .signature { color: var(--muted); font: 11px Arial, sans-serif; letter-spacing: .12em; }
+    .hint { margin: 23px 0 0; color: #aa9587; font: 11px/1.6 Arial, sans-serif; }
+    .small { margin-top: 14px; color: #aa9587; font: 11px Arial, sans-serif; }
+    @media (max-width: 380px) { .card { padding: 32px 20px 25px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">маленький секрет</p>
+    <h1>Для тебя</h1>
+    <p class="intro">Нажми на микрофон и скажи мне что-нибудь…</p>
+
+    <button class="mic-button" id="mic" aria-label="Начать распознавание речи">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+        <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"></path>
+      </svg>
+    </button>
+
+    <p class="status" id="status">Я тебя слушаю</p>
+    <div class="heard" id="heard"></div>
+
+    <section class="reply" aria-live="polite">
+      <div class="reply-text" id="reply">А я тебя люблю ещё сильнее.</div>
+      <div class="signature">твой любимый человек</div>
+    </section>
+
+    <p class="hint">Попробуй сказать: «Я люблю тебя», «Я скучаю»,<br>«Спокойной ночи» или «Поцелуй меня».</p>
+    <p class="small">Нажми на микрофон ещё раз, чтобы поговорить снова</p>
+  </main>
+
+  <script>
+    // Замени тексты и названия MP3 на свои записи в папке audio.
+    const answers = [
+      {
+        keys: ["я люблю тебя", "люблю тебя", "я тебя люблю"],
+        text: "А я тебя люблю ещё сильнее.",
+        audio: "audio/love.mp3"
+      },
+      {
+        keys: ["я скучаю", "скучаю по тебе", "соскучилась"],
+        text: "Я тоже очень скучаю, моя хорошая.",
+        audio: "audio/miss.mp3"
+      },
+      {
+        keys: ["спокойной ночи", "сладких снов", "доброй ночи"],
+        text: "Спокойной ночи, любимая. Пусть тебе приснюсь я.",
+        audio: "audio/night.mp3"
+      },
+      {
+        keys: ["поцелуй меня", "хочу поцелуй", "дай поцелуй"],
+        text: "Иди сюда. Целую тебя.",
+        audio: "audio/kiss.mp3"
+      }
+    ];
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mic = document.getElementById("mic");
+    const status = document.getElementById("status");
+    const heard = document.getElementById("heard");
+    const reply = document.getElementById("reply");
+    let recognition;
+    let currentAudio;
+
+    function normalize(value) {
+      return value.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function showAnswer(answer) {
+      reply.textContent = answer.text;
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+      currentAudio = new Audio(answer.audio);
+      currentAudio.play().catch(() => {
+        status.textContent = "Добавь свою запись в папку audio ❤️";
+      });
+    }
+
+    function matchAnswer(transcript) {
+      const spoken = normalize(transcript);
+      return answers.find(answer => answer.keys.some(key => {
+        const phrase = normalize(key);
+        return spoken.includes(phrase) || phrase.includes(spoken);
+      }));
+    }
+
+    if (!SpeechRecognition) {
+      status.textContent = "Распознавание речи недоступно в этом браузере";
+      mic.disabled = true;
+      mic.style.opacity = ".5";
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.lang = "ru-RU";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+
+      mic.addEventListener("click", () => {
+        heard.textContent = "";
+        status.textContent = "Слушаю тебя…";
+        mic.classList.add("listening");
+        try { recognition.start(); }
+        catch (e) { status.textContent = "Подожди секунду и нажми ещё раз"; mic.classList.remove("listening"); }
+      });
+
+      recognition.onresult = event => {
+        const transcript = Array.from(event.results[0]).map(item => item.transcript).join(" ");
+        heard.textContent = "Ты сказала: «" + transcript + "»";
+        const answer = matchAnswer(transcript);
+        if (answer) {
+          status.textContent = "Я услышал тебя ❤️";
+          showAnswer(answer);
+        } else {
+          status.textContent = "Я услышал, но не совсем понял. Попробуй ещё раз.";
+        }
+      };
+      recognition.onerror = event => {
+        status.textContent = event.error === "not-allowed"
+          ? "Разреши доступ к микрофону в браузере"
+          : "Не получилось расслышать. Попробуй ещё раз.";
+      };
+      recognition.onend = () => mic.classList.remove("listening");
+    }
+  </script>
+</body>
+</html>
